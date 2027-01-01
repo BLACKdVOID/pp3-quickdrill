@@ -91,6 +91,53 @@
     }
     .search-box:focus { outline: none; border-color: var(--cyan); }
 
+    /* Chunk / Batch Divider Bar */
+    .chunk-bar {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 11px; padding: 10px 12px; margin-bottom: 12px;
+      display: flex; flex-direction: column; gap: 9px;
+    }
+    .chunk-top {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 8px; flex-wrap: wrap;
+    }
+    .chunk-sizes { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+    .chunk-label { font-size: 12px; font-weight: 800; color: var(--gold); margin-right: 4px; }
+    .cbtn {
+      background: var(--card); color: var(--muted); border: 1px solid var(--border);
+      padding: 4px 10px; border-radius: 7px; font-size: 11.5px; font-weight: 800; cursor: pointer;
+    }
+    .cbtn.active { background: var(--gold); color: #090d16; border-color: var(--gold); }
+    .chunk-custom {
+      width: 62px; background: #0b1120; color: #fff; border: 1px solid var(--border);
+      border-radius: 7px; padding: 4px 7px; font-size: 11.5px; font-weight: 700; text-align: center;
+    }
+    .chunk-pills { display: flex; gap: 6px; flex-wrap: wrap; }
+    .cpill {
+      background: var(--card); color: var(--muted); border: 1px solid var(--border);
+      padding: 5px 9px; border-radius: 8px; font-size: 11.5px; font-weight: 700; cursor: pointer;
+    }
+    .cpill.active { background: rgba(0,229,255,0.18); color: var(--cyan); border-color: var(--cyan); }
+    .cpill.done { border-color: var(--green); color: #86efac; }
+    .chunk-progress-wrap {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 10px; flex-wrap: wrap; font-size: 12.5px; font-weight: 800;
+    }
+    .chunk-progress-text { color: #86efac; }
+    .prog-track {
+      width: 100%; height: 6px; background: #0b1120; border-radius: 999px; overflow: hidden;
+    }
+    .prog-fill {
+      height: 100%; background: linear-gradient(90deg, var(--cyan), var(--green));
+      width: 0%; transition: width 0.2s ease;
+    }
+    .chunk-nav { display: flex; gap: 6px; }
+    .chunk-bottom-nav {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-top: 14px; gap: 10px;
+    }
+    .chunk-bottom-nav.hidden, .chunk-pills.hidden, .chunk-prog-area.hidden { display: none; }
+
     /* Question Cards */
     .q-list { display: flex; flex-direction: column; gap: 11px; }
     .q-card {
@@ -272,7 +319,41 @@
         </div>
       </div>
 
+      <!-- Chunk / Section Divider -->
+      <div class="chunk-bar" id="chunk-bar">
+        <div class="chunk-top">
+          <div class="chunk-sizes">
+            <span class="chunk-label">📦 تقسيم الأسئلة:</span>
+            <button class="cbtn active" data-size="0">الكل</button>
+            <button class="cbtn" data-size="10">10</button>
+            <button class="cbtn" data-size="20">20</button>
+            <button class="cbtn" data-size="25">25</button>
+            <button class="cbtn" data-size="30">30</button>
+            <button class="cbtn" data-size="50">50</button>
+            <input type="number" id="custom-chunk" class="chunk-custom" min="1" max="261" placeholder="رقم.." title="اكتب أي عدد مثلاً 15 أو 22" />
+          </div>
+          <div class="chunk-nav" id="chunk-top-nav" style="display:none;">
+            <button id="btn-prev-chunk" class="fbtn">← السابق</button>
+            <button id="btn-next-chunk" class="fbtn">التالي →</button>
+          </div>
+        </div>
+        <div class="chunk-prog-area hidden" id="chunk-prog-area">
+          <div class="chunk-progress-wrap">
+            <span class="chunk-progress-text" id="chunk-progress-text">خلصت 0 من 20</span>
+            <span id="chunk-part-score" style="color:var(--cyan);">Part Score: 0 / 0</span>
+          </div>
+          <div class="prog-track" style="margin-top:6px;"><div class="prog-fill" id="chunk-prog-fill"></div></div>
+        </div>
+        <div class="chunk-pills hidden" id="chunk-pills"></div>
+      </div>
+
       <div class="q-list" id="q-list"></div>
+
+      <div class="chunk-bottom-nav hidden" id="chunk-bottom-nav">
+        <button id="btn-prev-chunk-bot" class="btn">← القسم السابق</button>
+        <span id="chunk-bot-label" style="font-size:12.5px;font-weight:800;color:var(--cyan);"></span>
+        <button id="btn-next-chunk-bot" class="btn">القسم التالي →</button>
+      </div>
     </section>
   </main>
 
@@ -289,9 +370,11 @@
       solveAll: false,
       shuffled: false,
       shuffledOrder: null,
+      chunkSize: 0, // 0 = All
+      chunkIndex: 0,
       filter: 'all',
       search: '',
-      answers: {} // key: `${ch}_${n}` -> chosen index
+      answers: JSON.parse(localStorage.getItem('pp3_answers_v1') || '{}')
     };
 
     const qList = document.getElementById('q-list');
@@ -301,6 +384,19 @@
     const btnCheatsheet = document.getElementById('btn-cheatsheet');
     const cheatsheetEl = document.getElementById('cheatsheet');
     const quizViewEl = document.getElementById('quiz-view');
+    const chunkPills = document.getElementById('chunk-pills');
+    const chunkProgArea = document.getElementById('chunk-prog-area');
+    const chunkProgText = document.getElementById('chunk-progress-text');
+    const chunkPartScore = document.getElementById('chunk-part-score');
+    const chunkProgFill = document.getElementById('chunk-prog-fill');
+    const chunkTopNav = document.getElementById('chunk-top-nav');
+    const chunkBottomNav = document.getElementById('chunk-bottom-nav');
+    const chunkBotLabel = document.getElementById('chunk-bot-label');
+    const customChunkInput = document.getElementById('custom-chunk');
+
+    function saveAnswers() {
+      try { localStorage.setItem('pp3_answers_v1', JSON.stringify(state.answers)); } catch (e) {}
+    }
 
     function getRawQuestions() {
       if (state.ch === 'all') {
@@ -334,26 +430,71 @@
     }
 
     function render() {
-      const list = getQuestions();
+      const fullList = getQuestions();
       const qSearch = state.search.trim().toLowerCase();
-      let correct = 0, answered = 0;
+      let totalCorrect = 0, totalAnswered = 0;
 
-      list.forEach(item => {
+      fullList.forEach(item => {
         const ch = state.answers[item._key];
         if (ch !== undefined) {
-          answered++;
-          if (ch === item.a) correct++;
+          totalAnswered++;
+          if (ch === item.a) totalCorrect++;
         }
       });
 
       statsText.textContent = state.solveAll
-        ? `⚡ Solve-All Active — Showing all ${list.length} answers & keyword links`
-        : `Score: ${correct} / ${answered} (Total ${list.length} Qs)`;
+        ? `⚡ Solve-All Active — Showing ${fullList.length} answers & links`
+        : `Total Progress: خلصت ${totalAnswered} من ${fullList.length} | Score: ${totalCorrect} / ${totalAnswered}`;
+
+      // Chunking logic
+      let list = fullList;
+      if (state.chunkSize > 0) {
+        const totalChunks = Math.max(1, Math.ceil(fullList.length / state.chunkSize));
+        if (state.chunkIndex >= totalChunks) state.chunkIndex = totalChunks - 1;
+        const start = state.chunkIndex * state.chunkSize;
+        list = fullList.slice(start, start + state.chunkSize);
+
+        // Compute current chunk stats
+        let pAns = 0, pCorr = 0;
+        list.forEach(it => {
+          const ch = state.answers[it._key];
+          if (ch !== undefined) { pAns++; if (ch === it.a) pCorr++; }
+        });
+
+        chunkProgArea.classList.remove('hidden');
+        chunkPills.classList.remove('hidden');
+        chunkTopNav.style.display = 'flex';
+        chunkBottomNav.classList.remove('hidden');
+
+        chunkProgText.textContent = `📦 القسم ${state.chunkIndex + 1} من ${totalChunks} — خلصت ${pAns} من ${list.length}`;
+        chunkPartScore.textContent = `Part Score: ${pCorr} / ${pAns}`;
+        chunkProgFill.style.width = `${Math.round((pAns / Math.max(1, list.length)) * 100)}%`;
+        chunkBotLabel.textContent = `القسم ${state.chunkIndex + 1} / ${totalChunks} (خلصت ${pAns} من ${list.length})`;
+
+        // Render part pills
+        chunkPills.innerHTML = '';
+        for (let ci = 0; ci < totalChunks; ci++) {
+          const s = ci * state.chunkSize;
+          const slice = fullList.slice(s, s + state.chunkSize);
+          const doneCount = slice.filter(it => state.answers[it._key] !== undefined).length;
+          const isDone = doneCount === slice.length;
+          const pill = document.createElement('button');
+          pill.className = 'cpill' + (ci === state.chunkIndex ? ' active' : '') + (isDone ? ' done' : '');
+          pill.textContent = `${isDone ? '✓ ' : ''}P${ci + 1} (${doneCount}/${slice.length})`;
+          pill.addEventListener('click', () => { state.chunkIndex = ci; render(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
+          chunkPills.appendChild(pill);
+        }
+      } else {
+        chunkProgArea.classList.add('hidden');
+        chunkPills.classList.add('hidden');
+        chunkTopNav.style.display = 'none';
+        chunkBottomNav.classList.add('hidden');
+      }
 
       const frag = document.createDocumentFragment();
       let shown = 0;
 
-      list.forEach((item, idx) => {
+      list.forEach((item) => {
         const chosen = state.answers[item._key];
         const isAns = chosen !== undefined;
         if (state.filter === 'unanswered' && isAns) return;
@@ -392,6 +533,7 @@
         card.querySelectorAll('.opt').forEach(btn => {
           btn.addEventListener('click', () => {
             state.answers[btn.dataset.key] = Number(btn.dataset.oi);
+            saveAnswers();
             render();
           });
         });
@@ -400,7 +542,7 @@
 
       qList.innerHTML = '';
       if (!shown) {
-        qList.innerHTML = '<div style="text-align:center;padding:30px;color:var(--muted);">No questions match your filter/search.</div>';
+        qList.innerHTML = '<div style="text-align:center;padding:30px;color:var(--muted);">No questions match your filter/search in this part.</div>';
       } else {
         qList.appendChild(frag);
       }
@@ -412,6 +554,7 @@
         state.ch = t.dataset.ch;
         state.shuffled = false;
         state.shuffledOrder = null;
+        state.chunkIndex = 0;
         btnShuffle.style.borderColor = '';
         btnShuffle.style.color = '';
         btnShuffle.textContent = '🔀 خلط (Mix)';
@@ -420,7 +563,38 @@
       });
     });
 
-    btnShuffle.addEventListener('click', shuffleQuestions);
+    btnShuffle.addEventListener('click', () => { state.chunkIndex = 0; shuffleQuestions(); });
+
+    // Chunk size buttons & custom number input
+    document.querySelectorAll('.cbtn').forEach(b => {
+      b.addEventListener('click', () => {
+        state.chunkSize = Number(b.dataset.size);
+        state.chunkIndex = 0;
+        customChunkInput.value = '';
+        document.querySelectorAll('.cbtn').forEach(x => x.classList.toggle('active', x === b));
+        render();
+      });
+    });
+    customChunkInput.addEventListener('input', () => {
+      const v = parseInt(customChunkInput.value, 10);
+      if (v > 0) {
+        state.chunkSize = v;
+        state.chunkIndex = 0;
+        document.querySelectorAll('.cbtn').forEach(x => x.classList.remove('active'));
+        render();
+      }
+    });
+    function moveChunk(delta) {
+      if (state.chunkSize <= 0) return;
+      const totalChunks = Math.max(1, Math.ceil(getQuestions().length / state.chunkSize));
+      state.chunkIndex = Math.max(0, Math.min(totalChunks - 1, state.chunkIndex + delta));
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    document.getElementById('btn-prev-chunk').addEventListener('click', () => moveChunk(-1));
+    document.getElementById('btn-next-chunk').addEventListener('click', () => moveChunk(1));
+    document.getElementById('btn-prev-chunk-bot').addEventListener('click', () => moveChunk(-1));
+    document.getElementById('btn-next-chunk-bot').addEventListener('click', () => moveChunk(1));
 
     document.querySelectorAll('.fbtn').forEach(b => {
       b.addEventListener('click', () => {
@@ -456,6 +630,7 @@
 
     document.getElementById('btn-reset').addEventListener('click', () => {
       getQuestions().forEach(q => delete state.answers[q._key]);
+      saveAnswers();
       render();
     });
 
