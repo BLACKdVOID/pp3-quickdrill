@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>PP3 QuickDrill — Dr. Gamal 261 MCQs + Keyword Memory Links</title>
+  <style>
+    :root {
+      --bg: #090d16;
+      --surface: #111827;
+      --card: #182235;
+      --border: #26344d;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --cyan: #00e5ff;
+      --gold: #ffe600;
+      --green: #22c55e;
+      --red: #ff3b5c;
+      --pink: #ff2e93;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg); color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      min-height: 100vh; padding-bottom: 60px;
+    }
+
+    /* Sticky Topbar */
+    .topbar {
+      position: sticky; top: 0; z-index: 40;
+      background: rgba(11, 17, 30, 0.96); backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 16px;
+    }
+    .topbar-inner {
+      max-width: 980px; margin: 0 auto;
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 10px; flex-wrap: wrap;
+    }
+    .brand h1 { font-size: 16px; font-weight: 900; color: #fff; display: flex; align-items: center; gap: 8px; }
+    .brand .dot { width: 10px; height: 10px; border-radius: 50%; background: linear-gradient(135deg, var(--cyan), var(--pink)); }
+    .brand span { font-size: 11px; color: var(--muted); display: block; }
+
+    .actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .btn {
+      background: var(--card); color: var(--text); border: 1px solid var(--border);
+      padding: 8px 13px; border-radius: 9px; font-size: 12.5px; font-weight: 800;
+      cursor: pointer; transition: all 0.15s;
+    }
+    .btn:hover { border-color: var(--cyan); }
+    .btn-solve-all {
+      background: linear-gradient(135deg, #22c55e, #10b981);
+      color: #031f0f; border: none; box-shadow: 0 2px 12px rgba(34,197,94,0.35);
+    }
+    .btn-solve-all.active {
+      background: linear-gradient(135deg, #ff2e93, #f43f5e); color: #fff;
+    }
+    .btn-links {
+      background: rgba(255, 230, 0, 0.14); color: var(--gold); border-color: rgba(255, 230, 0, 0.45);
+    }
+    .btn-links.active { background: var(--gold); color: #090d16; }
+
+    /* Container */
+    .container { max-width: 980px; margin: 14px auto 0; padding: 0 14px; }
+
+    /* Chapter Tabs */
+    .tabs { display: flex; gap: 7px; flex-wrap: wrap; margin-bottom: 12px; }
+    .tab {
+      background: var(--surface); color: var(--muted); border: 1px solid var(--border);
+      padding: 8px 14px; border-radius: 10px; font-size: 13px; font-weight: 800; cursor: pointer;
+    }
+    .tab.active { background: rgba(0, 229, 255, 0.15); color: var(--cyan); border-color: var(--cyan); }
+
+    /* Stats + Filter + Search */
+    .controls-row {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 10px; flex-wrap: wrap; margin-bottom: 14px;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 11px; padding: 10px 12px;
+    }
+    .stats { font-size: 13px; font-weight: 800; color: var(--cyan); }
+    .filter-group { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    .fbtn {
+      background: var(--card); color: var(--muted); border: 1px solid var(--border);
+      padding: 5px 10px; border-radius: 7px; font-size: 11.5px; font-weight: 700; cursor: pointer;
+    }
+    .fbtn.active { background: var(--cyan); color: #041521; border-color: var(--cyan); }
+    .search-box {
+      background: #0b1120; color: #fff; border: 1px solid var(--border);
+      padding: 6px 11px; border-radius: 8px; font-size: 12.5px; width: 200px;
+    }
+    .search-box:focus { outline: none; border-color: var(--cyan); }
+
+    /* Question Cards */
+    .q-list { display: flex; flex-direction: column; gap: 11px; }
+    .q-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 12px; padding: 14px;
+    }
+    .q-head { display: flex; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+    .q-text { font-size: 14px; font-weight: 800; line-height: 1.45; color: #fff; }
+    .q-num { color: var(--cyan); margin-right: 4px; }
+
+    .opts { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+    @media (max-width: 680px) { .opts { grid-template-columns: 1fr; } }
+
+    .opt {
+      background: var(--card); border: 1.5px solid var(--border);
+      color: #e2e8f0; padding: 9px 12px; border-radius: 9px;
+      font-size: 13px; font-weight: 600; text-align: left; cursor: pointer;
+      transition: all 0.14s;
+    }
+    .opt:hover:not(:disabled) { border-color: var(--cyan); background: #1e2c44; }
+    .opt.correct {
+      background: rgba(34, 197, 94, 0.22); border-color: var(--green);
+      color: #bbf7d0; font-weight: 800;
+    }
+    .opt.wrong {
+      background: rgba(255, 59, 92, 0.2); border-color: var(--red); color: #fecdd3;
+    }
+
+    /* Keyword Memory Link Banner */
+    .klink {
+      margin-top: 9px; padding: 7px 11px; border-radius: 8px;
+      background: rgba(255, 230, 0, 0.1); border-left: 3px solid var(--gold);
+      color: #fef08a; font-size: 12.5px; font-weight: 700;
+      display: flex; align-items: center; gap: 7px;
+    }
+    .klink-tag {
+      background: var(--gold); color: #090d16; font-size: 10px; font-weight: 900;
+      padding: 2px 6px; border-radius: 4px; flex-shrink: 0;
+    }
+
+    /* Rapid Cheat-Sheet View */
+    .cheatsheet { display: none; }
+    .cheatsheet.active { display: block; }
+    .cheat-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 10px; }
+    .cheat-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-top: 3px solid var(--gold); border-radius: 11px; padding: 12px;
+    }
+    .cheat-card h3 { font-size: 14px; color: var(--cyan); margin-bottom: 8px; }
+    .cheat-card ul { padding-left: 16px; display: flex; flex-direction: column; gap: 5px; }
+    .cheat-card li { font-size: 12.5px; line-height: 1.45; color: #e2e8f0; }
+    .cheat-card li strong { color: var(--gold); }
+  </style>
+  <script src="data/ch1.js"></script>
+  <script src="data/ch2.js"></script>
+  <script src="data/ch3.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <h1><span class="dot"></span> PP3 QuickDrill</h1>
+        <span>Dr. Gamal 261 Verified MCQs • Instant Solve-All + Keyword Memory Links</span>
+      </div>
+      <div class="actions">
+        <button id="btn-solve-all" class="btn btn-solve-all">⚡ حل الكل (Reveal All)</button>
+        <button id="btn-cheatsheet" class="btn btn-links">🔗 روابط الحفظ السريعة</button>
+        <button id="btn-reset" class="btn">↺ Reset</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Rapid Keyword Links Cheat-Sheet -->
+    <section id="cheatsheet" class="cheatsheet">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <h2 style="font-size:17px;color:var(--gold);">⚡ Rapid Keyword → Answer Links (مراجعة 3 دقائق قبل الاختبار)</h2>
+        <button id="btn-close-cheat" class="btn">← Back to MCQs</button>
+      </div>
+      <div class="cheat-grid">
+        <div class="cheat-card">
+          <h3>🦠 Infection Control &amp; Organisms</h3>
+          <ul>
+            <li><strong>VAP</strong> → MRSA (prevent: Elevate head of bed)</li>
+            <li><strong>CAUTI</strong> → E. coli (+3–5% risk/day)</li>
+            <li><strong>GI HAI / Contact</strong> → C. difficile (Soap &amp; water!)</li>
+            <li><strong>SSI EXCEPT</strong> → Clostridium tetani</li>
+            <li><strong>Alcohol hand rub</strong> → 20–30 sec | NEVER on gloves!</li>
+            <li><strong>Airborne</strong> → N95 + Negative-pressure + Varicella (Chickenpox)</li>
+            <li><strong>Droplet</strong> → Surgical mask | <strong>Splashes</strong> → Face shield</li>
+            <li><strong>Sharps container</strong> → Discard at 2/3 full | Recapping = Forbidden</li>
+            <li><strong>HIV sharps risk</strong> → 0.3% (HBV 30%, HCV 3%)</li>
+            <li><strong>NEVER patient ID</strong> → Room number!</li>
+          </ul>
+        </div>
+        <div class="cheat-card">
+          <h3>💉 Venipuncture, IV &amp; Cannulation</h3>
+          <ul>
+            <li><strong>Peripheral vein</strong> → Median cubital vein (Pediatric → Scalp vein)</li>
+            <li><strong>Central venous line</strong> → Internal jugular vein (Confirm → X-ray; Guidewire)</li>
+            <li><strong>Insertion angle</strong> → ALWAYS 15–30° | Clean → Circular center-outward</li>
+            <li><strong>Coagulation tube</strong> → Light-blue top (Sodium Citrate)</li>
+            <li><strong>Replace cannula</strong> → 72–96 hours</li>
+            <li><strong>Contraindication</strong> → Thrombophlebitis</li>
+            <li><strong>Air embolism</strong> → Left lateral decubitus</li>
+            <li><strong>Extravasation</strong> → Fluid leakage into surrounding tissue</li>
+            <li><strong>IV severe pain</strong> → Morphine | <strong>ICU sedation</strong> → Propofol</li>
+          </ul>
+        </div>
+        <div class="cheat-card">
+          <h3>🫁 Oxygen, Nebulization &amp; ICU</h3>
+          <ul>
+            <li><strong>Gas exchange</strong> → Alveoli | <strong>Right shift</strong> → Releases O2 to tissues</li>
+            <li><strong>Nasal cannula</strong> → 1–6 L/min</li>
+            <li><strong>Simple face mask</strong> → 40–60% at 5–10 L/min</li>
+            <li><strong>Non-rebreather</strong> → Highest O2 (80–100%) + Reservoir bag + One-way valves</li>
+            <li><strong>Venturi mask</strong> → PRECISE FiO2 (COPD) + Color-coded adapter</li>
+            <li><strong>CPAP</strong> → Obstructive sleep apnea (OSA)</li>
+            <li><strong>MDI</strong> → Needs coordination + Rinse mouth (prevent oral thrush)</li>
+            <li><strong>Ultrasonic neb</strong> → High-frequency sound waves | <strong>Mesh</strong> → Faster</li>
+            <li><strong>CVP</strong> → Fluid status | <strong>Norepinephrine</strong> → Vasopressor | <strong>CRRT</strong> → Unstable AKI</li>
+          </ul>
+        </div>
+        <div class="cheat-card">
+          <h3>🏔️ Cold &amp; High-Altitude Illness</h3>
+          <ul>
+            <li><strong>Hypothermia</strong> → Core temp &lt; 35°C (Rx: Warmed IV fluids)</li>
+            <li><strong>Cold response</strong> → Shivering + Vasoconstriction</li>
+            <li><strong>Frostbite</strong> → Extremities (Rx: Gradual warm water, NEVER rub; Complication: Gangrene)</li>
+            <li><strong>Altitude illness starts</strong> → 2,500 m | <strong>Max ascent</strong> → 500 m/day above 3,000 m</li>
+            <li><strong>AMS</strong> → Headache | Drug → <strong>Acetazolamide (Diamox)</strong></li>
+            <li><strong>HAPE (Pulmonary)</strong> → SOB + Pink frothy sputum | Rx → Descent + O2</li>
+            <li><strong>HACE (Cerebral)</strong> → Severe headache + Ataxia | #1 Rx → Rapid descent</li>
+          </ul>
+        </div>
+        <div class="cheat-card">
+          <h3>🔥 Surgery: Wounds, Burns &amp; Shock</h3>
+          <ul>
+            <li><strong>Clean wound</strong> → &lt; 6 hours | <strong>Contaminated</strong> → Dirt after 6 hours</li>
+            <li><strong>Contusion</strong> → Intact skin + Cold first 24h then Hot</li>
+            <li><strong>Burns:</strong> 1st = Erythema | 2nd = Blisters | 3rd = Whole skin (graft) | 4th = Muscle/bone</li>
+            <li><strong>Rule of 9 Head</strong> → 9% | <strong>Minor adult burn</strong> → &lt;15% | <strong>Fluid</strong> → Lactated Ringer’s</li>
+            <li><strong>Arterial bleed</strong> → Bright red jets | <strong>Venous</strong> → Elevate limb | <strong>Capillary</strong> → Dark oozing + pressure</li>
+            <li><strong>Shock %:</strong> Mild ≤20% (skin/muscle) | Moderate ≤40% (oliguria) | Severe &gt;40% (coma)</li>
+            <li><strong>Neurogenic shock</strong> → Vasodilatation + BRADYCARDIA (Rx: Shock pos + Atropine + Ephedrine)</li>
+          </ul>
+        </div>
+        <div class="cheat-card">
+          <h3>🩺 NG Tube &amp; Urinary Catheter</h3>
+          <ul>
+            <li><strong>NGT length</strong> → 90–110 cm (Measure: Nose → Earlobe → Xiphoid)</li>
+            <li><strong>NGT size</strong> → 12–18 Fr | Material → Silastic &amp; polyethylene</li>
+            <li><strong>Adult urinary catheter</strong> → 16–18 Fr (1 Fr = 0.33 mm outer circumference)</li>
+            <li><strong>Urethral catheter contraindication</strong> → Urethral injury / Pelvic fracture</li>
+            <li><strong>Suprapubic contraindication</strong> → Non-palpable bladder / Bladder tumor</li>
+            <li><strong>CAUTI risk</strong> → Increases 3–5% per day</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Quiz View -->
+    <section id="quiz-view">
+      <div class="tabs" id="chapter-tabs">
+        <button class="tab active" data-ch="ch1">Ch 1: Infection Control (60)</button>
+        <button class="tab" data-ch="ch2">Ch 2: Clinical Skills (146)</button>
+        <button class="tab" data-ch="ch3">Ch 3: Surgery &amp; First Aid (55)</button>
+        <button class="tab" data-ch="all">All Chapters (261)</button>
+      </div>
+
+      <div class="controls-row">
+        <div class="stats" id="stats-text">Score: 0 / 0</div>
+        <div class="filter-group">
+          <button class="fbtn active" data-filter="all">All</button>
+          <button class="fbtn" data-filter="unanswered">Unanswered</button>
+          <button class="fbtn" data-filter="wrong">Wrong</button>
+          <input type="text" id="search-input" class="search-box" placeholder="🔍 Search keyword (e.g. VAP)..." />
+        </div>
+      </div>
+
+      <div class="q-list" id="q-list"></div>
+    </section>
+  </main>
+
+  <script>
+  (function() {
+    const CHAPTERS = {
+      ch1: window.PP3_CH1,
+      ch2: window.PP3_CH2,
+      ch3: window.PP3_CH3
+    };
+
+    const state = {
+      ch: 'ch1',
+      solveAll: false,
+      filter: 'all',
+      search: '',
+      answers: {} // key: `${ch}_${n}` -> chosen index
+    };
+
+    const qList = document.getElementById('q-list');
+    const statsText = document.getElementById('stats-text');
+    const btnSolveAll = document.getElementById('btn-solve-all');
+    const btnCheatsheet = document.getElementById('btn-cheatsheet');
+    const cheatsheetEl = document.getElementById('cheatsheet');
+    const quizViewEl = document.getElementById('quiz-view');
+
+    function getQuestions() {
+      if (state.ch === 'all') {
+        return ['ch1', 'ch2', 'ch3'].flatMap(cid =>
+          CHAPTERS[cid].questions.map(q => ({ ...q, _cid: cid, _key: `${cid}_${q.n}` }))
+        );
+      }
+      return CHAPTERS[state.ch].questions.map(q => ({ ...q, _cid: state.ch, _key: `${state.ch}_${q.n}` }));
+    }
+
+    function render() {
+      const list = getQuestions();
+      const qSearch = state.search.trim().toLowerCase();
+      let correct = 0, answered = 0;
+
+      list.forEach(item => {
+        const ch = state.answers[item._key];
+        if (ch !== undefined) {
+          answered++;
+          if (ch === item.a) correct++;
+        }
+      });
+
+      statsText.textContent = state.solveAll
+        ? `⚡ Solve-All Active — Showing all ${list.length} answers & keyword links`
+        : `Score: ${correct} / ${answered} (Total ${list.length} Qs)`;
+
+      const frag = document.createDocumentFragment();
+      let shown = 0;
+
+      list.forEach((item, idx) => {
+        const chosen = state.answers[item._key];
+        const isAns = chosen !== undefined;
+        if (state.filter === 'unanswered' && isAns) return;
+        if (state.filter === 'wrong' && (!isAns || chosen === item.a)) return;
+        if (qSearch) {
+          const hay = (item.q + ' ' + item.o.join(' ') + ' ' + (item.k || '')).toLowerCase();
+          if (!hay.includes(qSearch)) return;
+        }
+        shown++;
+
+        const showKey = state.solveAll || isAns;
+        const card = document.createElement('div');
+        card.className = 'q-card';
+
+        const optsHtml = item.o.map((opt, oi) => {
+          let cls = 'opt';
+          if (showKey) {
+            if (oi === item.a) cls += ' correct';
+            else if (isAns && oi === chosen) cls += ' wrong';
+          }
+          const letter = String.fromCharCode(65 + oi);
+          return `<button class="${cls}" data-key="${item._key}" data-oi="${oi}" ${isAns ? 'disabled' : ''}>${letter}. ${opt}</button>`;
+        }).join('');
+
+        const linkHtml = showKey && item.k
+          ? `<div class="klink"><span class="klink-tag">🔗 LINK</span><span>${item.k}</span></div>`
+          : '';
+
+        const prefix = state.ch === 'all' ? `${item._cid.toUpperCase()} Q${item.n}` : `Q${item.n}`;
+        card.innerHTML = `
+          <div class="q-head"><div class="q-text"><span class="q-num">${prefix}.</span> ${item.q}</div></div>
+          <div class="opts">${optsHtml}</div>
+          ${linkHtml}
+        `;
+
+        card.querySelectorAll('.opt').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.answers[btn.dataset.key] = Number(btn.dataset.oi);
+            render();
+          });
+        });
+        frag.appendChild(card);
+      });
+
+      qList.innerHTML = '';
+      if (!shown) {
+        qList.innerHTML = '<div style="text-align:center;padding:30px;color:var(--muted);">No questions match your filter/search.</div>';
+      } else {
+        qList.appendChild(frag);
+      }
+    }
+
+    // Events
+    document.querySelectorAll('.tab').forEach(t => {
+      t.addEventListener('click', () => {
+        state.ch = t.dataset.ch;
+        document.querySelectorAll('.tab').forEach(x => x.classList.toggle('active', x === t));
+        render();
+      });
+    });
+
+    document.querySelectorAll('.fbtn').forEach(b => {
+      b.addEventListener('click', () => {
+        state.filter = b.dataset.filter;
+        document.querySelectorAll('.fbtn').forEach(x => x.classList.toggle('active', x === b));
+        render();
+      });
+    });
+
+    document.getElementById('search-input').addEventListener('input', e => {
+      state.search = e.target.value;
+      render();
+    });
+
+    btnSolveAll.addEventListener('click', () => {
+      state.solveAll = !state.solveAll;
+      btnSolveAll.classList.toggle('active', state.solveAll);
+      btnSolveAll.textContent = state.solveAll ? '🙈 إخفاء الحل (Hide All)' : '⚡ حل الكل (Reveal All)';
+      render();
+    });
+
+    btnCheatsheet.addEventListener('click', () => {
+      const open = !cheatsheetEl.classList.contains('active');
+      cheatsheetEl.classList.toggle('active', open);
+      quizViewEl.style.display = open ? 'none' : 'block';
+      btnCheatsheet.classList.toggle('active', open);
+    });
+    document.getElementById('btn-close-cheat').addEventListener('click', () => {
+      cheatsheetEl.classList.remove('active');
+      quizViewEl.style.display = 'block';
+      btnCheatsheet.classList.remove('active');
+    });
+
+    document.getElementById('btn-reset').addEventListener('click', () => {
+      getQuestions().forEach(q => delete state.answers[q._key]);
+      render();
+    });
+
+    render();
+  })();
+  </script>
+</body>
+</html>
